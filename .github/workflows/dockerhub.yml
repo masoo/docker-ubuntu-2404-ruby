@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     # UTC 15:10 on Friday
-    # JST 0:10 on Thursday
+    # JST 0:10 on Saturday
     - cron: "10 15 * * 5"
 
 permissions:
