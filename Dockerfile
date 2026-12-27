@@ -48,7 +48,12 @@ RUN set -ex \
   && echo "Cache bust: $CACHE_BUST"
 
 FROM base2 AS builder
-ARG RUBY_VERSION=4.0.10
+# ZJIT requires rustc 1.85.0 or later, but the default rustc on Ubuntu 24.04 is 1.75.
+RUN set -ex \
+  && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends rustc-1.85 \
+  && ln -s /usr/bin/rustc-1.85 /usr/local/bin/rustc
+ARG RUBY_VERSION=4.1.0
 ENV RUBY_VERSION=${RUBY_VERSION}
 ENV PATH=/opt/rbenv/plugins/ruby-build/bin:$PATH
 # Workaround: Ruby 4.0.4 fails on `make install` due to rdoc/ri generation.
@@ -71,7 +76,7 @@ RUN set -ex \
   && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/ruby /opt/ruby
-ARG RUBY_VERSION=4.0.10
+ARG RUBY_VERSION=4.1.0
 ENV RUBY_VERSION=${RUBY_VERSION}
 
 LABEL maintainer="masoo" \
